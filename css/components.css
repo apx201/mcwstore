@@ -607,10 +607,6 @@ body.dark .owned-badge {
   color: #202122;
 }
 
-/* 价格涨跌颜色 */
-.bg-up { background-color: #bf3c2c; }   /* 红色 */
-.bg-down { background-color: #3a971e; } /* 绿色 */
-
 /* 独立价格框  */
 .price-box {
   display: flex;
@@ -618,13 +614,38 @@ body.dark .owned-badge {
   align-items: center;
   font-size: 11px;
   font-weight: bold;
+  background-color: var(--btn-bg);
   border: 2px solid rgba(0,0,0,0.4);
   border-top: none;
   border-bottom: none;
   z-index: 1;
 }
 
-body.dark .price-box {
-  background-color: rgba(255, 255, 255, 0.05);
+/* 价格涨跌颜色 */
+.price-box.bg-same,
+.bg-same {
+  background-color: var(--btn-bg);
+}
+
+.price-box.bg-up,
+.bg-up {
+  background-color: #bf3c2c;
+}
+
+.price-box.bg-down,
+.bg-down {
+  background-color: var(--btn-bg-primary);
+}
+
+body.dark .price-box.bg-up,
+body.dark .bg-up {
+  background-color: #a63325;
+  color: #fff;
+}
+
+body.dark .price-box.bg-down,
+body.dark .bg-down {
+  background-color: var(--btn-bg-primary);
+  color: #fff;
 }
 
