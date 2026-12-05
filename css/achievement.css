@@ -9,6 +9,16 @@
   --q-epic-glow: rgba(194, 91, 232, 0.55);
 }
 
+/* 深色模式 */
+body.dark {
+  --q-normal: #3268ab;
+  --q-normal-glow: rgba(106, 169, 245, 0.45);
+  --q-rare: #af8227;
+  --q-rare-glow: rgba(255, 194, 74, 0.45);
+  --q-epic: #8840a2;
+  --q-epic-glow: rgba(212, 124, 245, 0.5);
+}
+
 /* ---------- 弹窗容器：右上角，可堆叠 ---------- */
 .achv-stack {
   position: fixed;

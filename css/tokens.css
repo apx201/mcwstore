@@ -12,7 +12,7 @@
   --btn-text-primary: #ffffff;
   --bg-image: url('../images/bg-light.png');
   --bg-image-mask: rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2);
-
+  --tab-active-after: #767676;
   /* 关闭「背景图」开关（纯色背景）时，顶部铺一排 wiki 手机版头图 */
   --top-strip-image: url('https://zh.minecraft.wiki/images/Mobile-header.png?0f52c&format=original');
   --top-strip-height: 90px;
@@ -35,7 +35,7 @@ body.dark {
   --btn-text-primary: #ffffff;
   --bg-image: url('../images/bg-dark.png');
   --bg-image-mask: rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5);
-
+  --tab-active-after: #ffffff;
   /* 深色模式用深色版头图 */
   --top-strip-image: url('https://zh.minecraft.wiki/images/Dark-mobile-header.png?ab33a&format=original');
 }

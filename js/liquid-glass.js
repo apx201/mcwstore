@@ -1,27 +1,22 @@
-// ========== 液态玻璃折射（参考 shuding/liquid-glass 的 SDF 位移贴图思路） ==========
-// 给每个 .panel 生成一张圆角矩形 SDF 的位移贴图（canvas），
-// 再通过 SVG feDisplacementMap + backdrop-filter 作用在面板上。
-// 越靠近玻璃边缘，采样点越往中心收，形成参考图里那种边缘透镜折射。
+// ========== 液态玻璃折射（绕边缘旋转的切向折射） ==========
+// 给每个 .panel 生成一张切向位移贴图：靠近边缘的像素沿圆周方向偏移，
+// 角度绕中心平滑变化，越往中心位移越弱；再通过 SVG feDisplacementMap + backdrop-filter 作用在面板上。
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 
 const MAP_MAX_SIDE = 480;   // 位移贴图最长边，够平滑也够快
-const MAX_SHIFT = 30;       // 边缘最大折射位移（px）
-const EDGE_MIN = 10;        // 折射影响范围
-const EDGE_MAX = 120;
-const EDGE_RATIO = 0.35;
-const STRENGTH = 0.02;      // 边缘采样缩放强度
-const BULGE_RANGE = 10;     // 边缘鼓包影响范围（px）
-const BULGE_SHIFT = 2;     // 边缘鼓包额外向内的位移（px）
-const DISPERSION = 0.2;    // 色散：R/G/B 三个通道的折射强度差
+const MAP_PAD = 40;          // 贴图向外扩展，让滤镜取样能覆盖面板外的背景
+const MAX_SHIFT = 30;       // 边缘最大切向位移（px）
+const MIN_SHIFT = 8;        // 小面板的最小切向位移（px）
+const SWIRL_RATIO = 0.11;   // 位移 = 面板短边 × 比例
+const INSET = 0;            // 最外圈保留的普通玻璃宽度（px）
+const EDGE_RATIO = 30;    // 折射环从边缘向内的宽度
+const EDGE_MIN = 30;
+const EDGE_MAX = 10;
+const DISPERSION = 0.4;     // 色散：R/G/B 三个通道的折射强度差
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-function softClamp(value, limit) {
-  if (Math.abs(value) <= limit) return value;
-  return limit * Math.tanh(value / limit);
-}
 
 function smoothstep(a, b, t) {
   const x = clamp((t - a) / (b - a), 0, 1);
@@ -33,10 +28,7 @@ function squircleRectSDF(x, y, halfW, halfH, radius) {
   const qy = Math.abs(y) - halfH + radius;
   const ox = Math.max(qx, 0);
   const oy = Math.max(qy, 0);
-  const corner = Math.pow(
-    Math.pow(ox, 4) + Math.pow(oy, 4),
-    0.25
-  );
+  const corner = Math.pow(Math.pow(ox, 4) + Math.pow(oy, 4), 0.25);
   return Math.min(Math.max(qx, qy), 0) + corner - radius;
 }
 
@@ -140,9 +132,11 @@ if (panels.length && supportsUrlFilter) {
   let timer = 0;
 
   function buildMap(w, h, radius) {
-    const scaleDown = Math.min(1, MAP_MAX_SIDE / Math.max(w, h));
-    const mw = Math.max(4, Math.round(w * scaleDown));
-    const mh = Math.max(4, Math.round(h * scaleDown));
+    const W = w + MAP_PAD * 2;
+    const H = h + MAP_PAD * 2;
+    const scaleDown = Math.min(1, MAP_MAX_SIDE / Math.max(W, H));
+    const mw = Math.max(4, Math.round(W * scaleDown));
+    const mh = Math.max(4, Math.round(H * scaleDown));
     const canvas = document.createElement('canvas');
     canvas.width = mw;
     canvas.height = mh;
@@ -153,39 +147,65 @@ if (panels.length && supportsUrlFilter) {
     const data = image.data;
     const cx = w / 2;
     const cy = h / 2;
+    const shift = clamp(Math.min(w, h) * SWIRL_RATIO, MIN_SHIFT, MAX_SHIFT);
     const edge = clamp(Math.min(w, h) * EDGE_RATIO, EDGE_MIN, EDGE_MAX);
     const raw = new Float32Array(mw * mh * 2);
     let max = 0;
 
     for (let y = 0; y < mh; y++) {
-      const py = (y + 0.5) * h / mh;
+      const by = (y + 0.5) * H / mh - MAP_PAD;
       for (let x = 0; x < mw; x++) {
-        const px = (x + 0.5) * w / mw;
-        const ox = px - cx;
-        const oy = py - cy;
+        const bx = (x + 0.5) * W / mw - MAP_PAD;
+        if (bx < 0 || bx > w || by < 0 || by > h) {
+          const i0 = (y * mw + x) * 2;
+          raw[i0] = 0;
+          raw[i0 + 1] = 0;
+          continue;
+        }
+        const ox = bx - cx;
+        const oy = by - cy;
         const d = squircleRectSDF(ox, oy, w / 2, h / 2, radius);
-        // 边缘 1，向内衰减到 0
-        const fall = smoothstep(0, 1, clamp(1 + d / edge, 0, 1));
+        // 只留 2px 普通玻璃外圈，折射从边缘向中心宽范围平滑衰减
+        const inset = Math.min(INSET, Math.min(w, h) * 0.2);
+        const innerD = squircleRectSDF(
+          ox,
+          oy,
+          w / 2 - inset,
+          h / 2 - inset,
+          Math.max(radius - inset, 0)
+        );
+        const fall = smoothstep(0, 1, clamp(1 + innerD / edge, 0, 1));
         let dx = 0;
         let dy = 0;
         if (fall > 0.0005) {
-          // 参考 shuding 的做法：边缘样本往中心缩放，像透镜一样放大
-          const scaled = 1 - STRENGTH * fall;
-          dx = (scaled - 1) * ox;
-          dy = (scaled - 1) * oy;
+          const r = Math.hypot(ox, oy);
+          if (r > 0.001) {
+            const m = shift * fall;
+            // 切向方向：绕中心旋转，角度随位置平滑变化
+            let vx = (oy / r) * m;
+            let vy = (-ox / r) * m;
 
-          // liquid-diamond 的边缘鼓包：再给边缘一点向内的位移，做出玻璃厚度
-          const bulge = smoothstep(0, 1, clamp(1 + d / BULGE_RANGE, 0, 1));
-          if (bulge > 0.0005) {
-            const len = Math.hypot(ox, oy) || 1;
-            dx += (-ox / len) * BULGE_SHIFT * bulge;
-            dy += (-oy / len) * BULGE_SHIFT * bulge;
+            // 靠近边缘时去掉“朝外”的法向分量，只保留沿边界的切向分量：
+            // 这样径向不会越界变黑，也不会在边缘处折回来
+            const e = 0.75;
+            const gx = squircleRectSDF(ox + e, oy, w / 2, h / 2, radius)
+              - squircleRectSDF(ox - e, oy, w / 2, h / 2, radius);
+            const gy = squircleRectSDF(ox, oy + e, w / 2, h / 2, radius)
+              - squircleRectSDF(ox, oy - e, w / 2, h / 2, radius);
+            const gl = Math.hypot(gx, gy) || 1;
+            const nx = gx / gl;
+            const ny = gy / gl;
+            const project = smoothstep(0, 1, clamp(1 + d / (edge * 0.35), 0, 1));
+            const dot = vx * nx + vy * ny;
+            vx -= nx * dot * project;
+            vy -= ny * dot * project;
+
+            // 四角是圆弧，沿切线采样很容易越出圆角；贴图已向外扩，
+            // 越界部分会取到面板外的真实背景，而不是透明黑色
+            dx = vx;
+            dy = vy;
+            max = Math.max(max, Math.abs(dx), Math.abs(dy));
           }
-
-          // 平滑限制最大位移，避免大面板边缘被拉出硬折角
-          dx = softClamp(dx, MAX_SHIFT);
-          dy = softClamp(dy, MAX_SHIFT);
-          max = Math.max(max, Math.abs(dx), Math.abs(dy));
         }
         const i = (y * mw + x) * 2;
         raw[i] = dx;
@@ -195,7 +215,6 @@ if (panels.length && supportsUrlFilter) {
 
     if (max < 0.5) return null;
 
-    // 位移已经过 softClamp，直接按最大值映射到 0~1
     const filterScale = max * 2;
     let i = 0;
     for (let p = 0; p < data.length; p += 4) {
@@ -303,21 +322,25 @@ if (panels.length && supportsUrlFilter) {
 
     const state = ensureFilter(panel);
 
-    // 0 也是合法圆角（直角），这里不能用 || 28 把 0 当成“没读到”
+    // 0 也是合法圆角，不能用 || 24 把 0 当成“没读到”
     const parsedRadius = parseFloat(getComputedStyle(panel).borderTopLeftRadius);
-    const radiusValue = Number.isNaN(parsedRadius) ? 28 : parsedRadius;
+    const radiusValue = Number.isNaN(parsedRadius) ? 24 : parsedRadius;
     const radius = clamp(radiusValue, 0, Math.min(w, h) / 2);
     if (state.w === w && state.h === h && state.radius === radius) return;
 
     const map = buildMap(w, h, radius);
     if (!map) return;
 
-    state.filter.setAttribute('width', w);
-    state.filter.setAttribute('height', h);
-    state.feImage.setAttribute('x', '0');
-    state.feImage.setAttribute('y', '0');
-    state.feImage.setAttribute('width', w);
-    state.feImage.setAttribute('height', h);
+    const W = w + MAP_PAD * 2;
+    const H = h + MAP_PAD * 2;
+    state.filter.setAttribute('x', -MAP_PAD);
+    state.filter.setAttribute('y', -MAP_PAD);
+    state.filter.setAttribute('width', W);
+    state.filter.setAttribute('height', H);
+    state.feImage.setAttribute('x', -MAP_PAD);
+    state.feImage.setAttribute('y', -MAP_PAD);
+    state.feImage.setAttribute('width', W);
+    state.feImage.setAttribute('height', H);
     state.feImage.setAttribute('href', map.url);
     state.feImage.setAttributeNS(XLINK_NS, 'xlink:href', map.url);
 

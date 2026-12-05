@@ -1,4 +1,8 @@
 
+:root {
+  --glass-blur: 2px; /* 高斯模糊强度 */
+}
+
 .panel {
   background: var(--panel-bg);
   border: 2px solid var(--border);
@@ -127,6 +131,26 @@
   filter: none;
 }
 
+.tab-active {
+  padding-top: 8px;
+  padding-bottom: 6px;
+  margin-top: 8px;
+  box-shadow: inset 2px 2px 0 0 rgba(255, 255, 255, 0.2),
+              inset -2px -2px 0 0 rgba(255, 255, 255, 0.1);
+  gap: 0px;
+}
+
+.tab-active::after {
+  content:'';
+  background-color: var(--tab-active-after);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2px;
+  bottom: 0px;
+}
+
 .card {
   display: flex;
   justify-content: space-between;
@@ -218,6 +242,12 @@ nav {
   gap: 6px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.tab {
+  display: flex;
+  align-items: flex-start;
+  gap: 0px !important;
 }
 
 .site-bottom {
@@ -486,13 +516,11 @@ body.dark .mine-img-box {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 24px; /* 直角；想要圆角改成 24px / 28px 之类，改完刷新页面 */
-  background:
-    radial-gradient(140% 90% at 15% 0%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.02) 70%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.09));
+  background: transparent;
 
-  /* 默认不做折射，只做普通磨砂玻璃；打开「折射与色散」后才使用下面的透镜滤镜 */
-  -webkit-backdrop-filter: blur(10px) saturate(1.4) brightness(1.03);
-  backdrop-filter: blur(10px) saturate(1.4) brightness(1.03);
+  /* 默认不做折射，只做普通玻璃；模糊强度由 --glass-blur 控制 */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4) brightness(1.03);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4) brightness(1.03);
 
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.9),
@@ -512,8 +540,8 @@ body.dark .mine-img-box {
 
 /* 打开「折射与色散」后才使用 --glass-filter（JS 生成的 SVG 位移滤镜） */
 body.refraction-on .panel.glass-mode {
-  -webkit-backdrop-filter: var(--glass-filter, blur(10px)) blur(0.8px) contrast(1.2) brightness(1.05) saturate(1.1);
-  backdrop-filter: var(--glass-filter, blur(10px)) blur(0.8px) contrast(1.2) brightness(1.05) saturate(1.1);
+  -webkit-backdrop-filter: var(--glass-filter, blur(0px)) blur(var(--glass-blur)) contrast(1.2) brightness(1.05) saturate(1.1);
+  backdrop-filter: var(--glass-filter, blur(0px)) blur(var(--glass-blur)) contrast(1.2) brightness(1.05) saturate(1.1);
 }
 
 @keyframes glass-in {
@@ -544,9 +572,6 @@ body.refraction-on .panel.glass-mode {
 /* 深色模式 */
 body.dark .panel.glass-mode {
   border-color: rgba(255, 255, 255, 0.25);
-  background:
-    radial-gradient(140% 90% at 15% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.01) 70%),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01) 45%, rgba(255, 255, 255, 0.05));
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.4),
     inset 0 -10px 25px rgba(0, 0, 0, 0.3),
@@ -607,10 +632,6 @@ body.dark .owned-badge {
   color: #202122;
 }
 
-/* 价格涨跌颜色 */
-.bg-up { background-color: #bf3c2c; }   /* 红色 */
-.bg-down { background-color: #3a971e; } /* 绿色 */
-
 /* 独立价格框  */
 .price-box {
   display: flex;
@@ -618,13 +639,38 @@ body.dark .owned-badge {
   align-items: center;
   font-size: 11px;
   font-weight: bold;
+  background-color: var(--btn-bg);
   border: 2px solid rgba(0,0,0,0.4);
   border-top: none;
   border-bottom: none;
   z-index: 1;
 }
 
-body.dark .price-box {
-  background-color: rgba(255, 255, 255, 0.05);
+/* 价格涨跌颜色 */
+.price-box.bg-same,
+.bg-same {
+  background-color: var(--btn-bg);
+}
+
+.price-box.bg-up,
+.bg-up {
+  background-color: #bf3c2c;
+}
+
+.price-box.bg-down,
+.bg-down {
+  background-color: var(--btn-bg-primary);
+}
+
+body.dark .price-box.bg-up,
+body.dark .bg-up {
+  background-color: #a63325;
+  color: #fff;
+}
+
+body.dark .price-box.bg-down,
+body.dark .bg-down {
+  background-color: var(--btn-bg-primary);
+  color: #fff;
 }
 

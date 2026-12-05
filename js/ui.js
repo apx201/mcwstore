@@ -6,49 +6,47 @@ import { dragGlow, shakeScreen, dropParticles } from './fx.js';
 const shopEl = document.getElementById('shop');
 const coinsEl = document.getElementById('coins');
 
+// 复用商品卡片 DOM 节点，避免购买/刷新时重建节点导致史诗光效与扫光动画从头重置
+const cardMap = new Map();
+let currentProducts = [];
+
+if (shopEl) {
+  shopEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn || btn.disabled) return;
+    const p = currentProducts.find(x => x.id === btn.dataset.id);
+    if (p) handleBuy(p);
+  });
+}
+
 function render() {
   const state = loadState();
   coinsEl.textContent = state.coins;
   
   const products = getDailyProducts(baseProducts);
-  
-  shopEl.innerHTML = '';
-  products.forEach(p => {
+  currentProducts = products;
+
+  const seenIds = new Set();
+
+  products.forEach((p, index) => {
+    seenIds.add(p.id);
     // 已购买数量：库存允许时可以反复购买
     const ownedCount = state.owned[p.id] || 0;
 
     let isSoldOut = false;
     let currentStock = -1;
+    const hasFiniteStock = p.stock !== undefined && p.stock !== -1;
 
-    if (p.stock !== undefined && p.stock !== -1) {
+    if (hasFiniteStock) {
       currentStock = state.inventory[p.id] !== undefined ? state.inventory[p.id] : p.stock;
       if (currentStock <= 0) isSoldOut = true;
     }
 
-    const box = document.createElement('div');
     // quality-1 普通(蓝) / quality-2 稀有(黄) / quality-3 史诗(紫)，样式见 css/achievement.css
-    box.className = `mp-icon quality-${p.quality || 1}`;
-
+    const boxClass = `mp-icon quality-${p.quality || 1}`;
     // 只要还有库存就能继续买，未售罄时按钮一直可用
-    let btnClass = 'btn-primary';
-    let btnText = '购买';
-    let isDisabled = false;
-
-    if (isSoldOut) {
-      btnClass = 'btn';
-      btnText = '已售罄';
-      isDisabled = true;
-    }
-
-    let badgeHTML = '';
-    if (p.stock !== undefined && p.stock !== -1) {
-      badgeHTML = `<div class="stock-badge ${isSoldOut ? 'sold-out' : ''}">${currentStock}</div>`;
-    }
-
-    // 已购数量角标（无限库存的商品没有库存角标，靠它显示已买几个）
-    const ownedBadgeHTML = ownedCount > 0
-      ? `<div class="owned-badge">已购 ${ownedCount}</div>`
-      : '';
+    const btnClass = `${isSoldOut ? 'btn' : 'btn-primary'} mp-icon-link`;
+    const btnText = isSoldOut ? '已售罄' : '购买';
 
     let trendIcon = '';
     let trendClass = 'bg-same';
@@ -59,28 +57,88 @@ function render() {
       trendIcon = ' ↓';
       trendClass = 'bg-down';
     }
-    const priceHTML = `<div class="price-box ${trendClass}"><span>${p.currentPrice} 币${trendIcon}</span></div>`;
+    const fullPriceClass = `price-box ${trendClass}`;
+    const priceText = `${p.currentPrice} 币${trendIcon}`;
 
-    box.innerHTML = `
-      <div class="mp-icon-img">
-        <img src="${p.image}" alt="${p.name}" onerror="this.src='images/Minecoins.png'">
-      </div>
-      ${badgeHTML}
-      ${ownedBadgeHTML}
-      ${priceHTML}
-      <button class="${btnClass} mp-icon-link" data-id="${p.id}" ${isDisabled ? 'disabled' : ''}>
-        ${btnText}
-      </button>
-    `;
-    shopEl.appendChild(box);
+    let entry = cardMap.get(p.id);
+    if (!entry || !entry.box.isConnected) {
+      const box = document.createElement('div');
+      box.className = boxClass;
+      box.dataset.productId = p.id;
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'mp-icon-img';
+      const img = document.createElement('img');
+      img.src = p.image;
+      img.alt = p.name;
+      img.onerror = function () { this.src = 'images/Minecoins.png'; };
+      imgWrap.appendChild(img);
+
+      const stockBadge = document.createElement('div');
+      stockBadge.className = 'stock-badge';
+
+      // 已购数量角标（无限库存的商品没有库存角标，靠它显示已买几个）
+      const ownedBadge = document.createElement('div');
+      ownedBadge.className = 'owned-badge';
+
+      const priceBox = document.createElement('div');
+      priceBox.className = fullPriceClass;
+      const priceSpan = document.createElement('span');
+      priceBox.appendChild(priceSpan);
+
+      const btn = document.createElement('button');
+      btn.className = btnClass;
+      btn.dataset.id = p.id;
+
+      box.append(imgWrap, stockBadge, ownedBadge, priceBox, btn);
+      shopEl.appendChild(box);
+
+      entry = { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn };
+      cardMap.set(p.id, entry);
+    }
+
+    const { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn } = entry;
+
+    if (box.className !== boxClass) box.className = boxClass;
+    if (img.getAttribute('src') !== p.image) img.src = p.image;
+    if (img.alt !== p.name) img.alt = p.name;
+
+    if (hasFiniteStock) {
+      const stockClass = `stock-badge${isSoldOut ? ' sold-out' : ''}`;
+      const stockText = String(currentStock);
+      if (stockBadge.style.display !== '') stockBadge.style.display = '';
+      if (stockBadge.className !== stockClass) stockBadge.className = stockClass;
+      if (stockBadge.textContent !== stockText) stockBadge.textContent = stockText;
+    } else if (stockBadge.style.display !== 'none') {
+      stockBadge.style.display = 'none';
+    }
+
+    if (ownedCount > 0) {
+      const ownedText = `已购 ${ownedCount}`;
+      if (ownedBadge.style.display !== '') ownedBadge.style.display = '';
+      if (ownedBadge.textContent !== ownedText) ownedBadge.textContent = ownedText;
+    } else if (ownedBadge.style.display !== 'none') {
+      ownedBadge.style.display = 'none';
+    }
+
+    if (priceBox.className !== fullPriceClass) priceBox.className = fullPriceClass;
+    if (priceSpan.textContent !== priceText) priceSpan.textContent = priceText;
+
+    if (btn.className !== btnClass) btn.className = btnClass;
+    if (btn.disabled !== isSoldOut) btn.disabled = isSoldOut;
+    if (btn.textContent !== btnText) btn.textContent = btnText;
+
+    if (shopEl.children[index] !== box) {
+      shopEl.insertBefore(box, shopEl.children[index] || null);
+    }
   });
-  
-  shopEl.querySelectorAll('button[data-id]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = products.find(x => x.id === btn.dataset.id);
-      if (p) handleBuy(p);
-    });
-  });
+
+  for (const [id, entry] of cardMap) {
+    if (!seenIds.has(id)) {
+      entry.box.remove();
+      cardMap.delete(id);
+    }
+  }
 }
 
 function handleBuy(p) {
@@ -212,6 +270,10 @@ function collapseDailyPanel() {
   );
 
   anim.finished.then(hide, hide);
+}
+
+if (dailyPanel && loadState().lastClaim === new Date().toDateString()) {
+  dailyPanel.style.display = 'none';
 }
 
 if (dailyBtn && dailyPanel) {

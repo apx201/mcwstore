@@ -79,6 +79,28 @@ hr {
   opacity: 0;
 }
 
+/* ========== 背景图开启时的文字颜色 ==========
+   只处理直接压在背景图上的文字和玻璃面板内的文字；
+   按钮、卡片、价格框等自带底色的元素保持原有颜色。 */
+body.bg-on .page > h1,
+body.bg-on .page > h1 + div,
+body.bg-on .panel.glass-mode {
+  color: #fff;
+}
+
+body.bg-on .page > h1 {
+  border-bottom-color: rgba(255, 255, 255, 0.45);
+}
+
+body.bg-on .panel.glass-mode a:not(.btn) {
+  color: #fff;
+}
+
+body.bg-on .panel.glass-mode .owned-count,
+body.bg-on .panel.glass-mode .sell-qty-label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
 /* ========== 纯色背景时的顶部头图 ==========
    关掉「背景图」开关后 body 会带上 .no-bg（见 js/toggle.js），
    这时在页面顶端铺一排 wiki 手机版头图，横向重复；深色模式换深色版。

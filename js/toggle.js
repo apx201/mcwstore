@@ -80,6 +80,8 @@ const behaviors = {
     }
     // 纯色状态给 body 挂 .no-bg，CSS 据此在顶部铺一排 wiki 手机版头图
     document.body.classList.toggle('no-bg', !on);
+    // 背景图开启时给 body 挂 .bg-on，CSS 据此把正文文字切成白色
+    document.body.classList.toggle('bg-on', on);
     if (persist) localStorage.setItem('bgMode', on ? 'true' : 'false');
   },
 

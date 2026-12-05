@@ -15,7 +15,7 @@
   
   /* 右侧 OFF 图标 + 渐变背景 */
   background: 
-    url('../images/icon-off.png') right 8px center / 13px 13px no-repeat,
+    url('../images/Icon-off.png') right 8px center / 13px 13px no-repeat,
     linear-gradient(to right, var(--btn-bg-primary) 50%, var(--btn-bg-toggle) 50%);
   
   /* 像素渲染 */
@@ -32,7 +32,7 @@
   transform: translateY(-50%);
   width: 12px;
   height: 12px;
-  background: url('../images/icon-on.png') center / contain no-repeat;
+  background: url('../images/Icon-on.png') center / contain no-repeat;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
