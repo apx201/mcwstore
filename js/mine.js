@@ -1,5 +1,5 @@
 import { loadState, claimDaily, sellItem } from './store.js';
-import { products as baseProducts } from './products.js';
+import { getProducts } from './product-source.js';
 import { getDailyProducts } from './market.js';
 import { dragGlow, shakeScreen, spawnParticles, dropParticles, isFxEnabled } from './fx.js';
 
@@ -19,7 +19,7 @@ function render() {
     return;
   }
 
-  const products = getDailyProducts(baseProducts);
+  const products = getDailyProducts(getProducts());
 
   entries.forEach(([id, count]) => {
     const p = products.find(x => x.id === id);
@@ -182,6 +182,7 @@ setTimeout(() => { initSortablePanels(); }, 100);
 
 // 调试面板改了金币 / 刷新了价格后重渲染
 window.addEventListener('dataChanged', () => render());
+window.addEventListener('productsChanged', () => render());
 
 // 购买特效由 js/fx.js 统一监听 window 上的 itemPurchased 事件，
 // 卖掉物品的特效已在上面卖出门的事件里直接触发，这里不再重复监听。

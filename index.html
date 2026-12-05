@@ -48,6 +48,10 @@
       </div>
     </div>
 
+    <div class="panel activity-panel" id="activity-panel" hidden>
+      <div id="activityContent"></div>
+    </div>
+
     <!-- 编辑赚金币：通过 Minecraft Wiki 公开 API 检查真实编辑记录 -->
     <div class="panel edit-panel" id="edit-panel">
       <div class="edit-head">
@@ -56,7 +60,7 @@
       </div>
 
       <div class="edit-hint">
-        绑定 Wiki 用户名后，这里会自动检查你的编辑记录：每发现一条新编辑，金币 +1（只算绑定之后的编辑）。
+        绑定 Wiki 用户名后，这里会自动检查自此次绑定后的编辑记录：1编辑 = 1金币！
       </div>
 
       <div class="wiki-bind">
@@ -67,7 +71,7 @@
       <div class="wiki-status" id="wikiStatus" data-tone="idle">
         <span class="wiki-dot" aria-hidden="true"></span>
         <span class="wiki-status-text" id="wikiStatusText">还没有绑定用户名</span>
-        <span class="wiki-earned" id="wikiEarned">通过 Wiki 已获得 0 金币</span>
+        <span class="wiki-earned" id="wikiEarned">通过编辑已获得 0 金币</span>
       </div>
 
       <div class="wiki-actions">
@@ -134,6 +138,8 @@
       •标签按钮取消间距并列加上白线条<br>
       •加入了编辑赚金币功能，绑定Wiki用户名后可以通过公开API检查编辑记录获得金币<br>
       •修改了购买按钮字体大小<br>
+      •新增了活动机制<br>
+      •隐藏了调试工具<br>
       •上架了一些商品
     </div>
 
@@ -162,5 +168,6 @@
   <script type="module" src="js/achievement.js"></script>
   <script type="module" src="js/liquid-glass.js"></script>
   <script type="module" src="js/debug.js"></script>
+  <script type="module" src="js/dev-mode.js"></script>
 </body>
 </html>

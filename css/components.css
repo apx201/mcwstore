@@ -438,6 +438,295 @@ body.dark .mine-img-box {
   transform: translateY(-20px);
 }
 
+/* 开发者模式密码弹窗 */
+.dev-modal { z-index: 100000; }
+.dev-modal.hidden { display: none; }
+
+.dev-modal .modal-box {
+  background: var(--panel-bg);
+  border: 2px solid var(--border);
+  color: var(--text);
+  padding: 16px;
+}
+
+body.dark .dev-modal .modal-box {
+  background: #2b2f39;
+  border-color: #202125;
+}
+
+.dev-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dev-modal-head h2 { margin: 0 0 6px; }
+
+.dev-modal-close {
+  padding: 0 2px;
+  font-size: 22px;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.dev-modal-close:hover { color: var(--btn-bg-primary); }
+
+.dev-modal h2 { margin: 0 0 6px; }
+
+.dev-modal p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #55595f;
+}
+
+body.dark .dev-modal p { color: #b9bdc5; }
+
+.dev-modal input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px 10px;
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+  outline: none;
+}
+
+body.dark .dev-modal input {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: #242424;
+}
+
+.dev-modal input:focus {
+  border-color: var(--btn-bg-primary);
+  box-shadow: 0 0 0 2px rgba(58, 151, 30, 0.2);
+}
+
+.dev-error {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #bf3c2c;
+}
+
+body.dark .dev-error { color: #ff8a7a; }
+
+.dev-modal .modal-actions { margin-top: 10px; }
+
+/* 活动配置加解密工具 */
+.activity-tool-modal .modal-box {
+  max-width: 760px;
+  width: 92%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #f7f8fa;
+}
+
+body.dark .activity-tool-modal .modal-box { background: #2b2f39; }
+
+.activity-tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.activity-tool-grid label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #55595f;
+}
+
+body.dark .activity-tool-grid label { color: #b9bdc5; }
+
+.activity-tool-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 150px;
+  resize: vertical;
+  padding: 8px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+  color: inherit;
+  background: #f8f9fa;
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+body.dark .activity-tool-grid textarea {
+  background: #1e2128;
+  border-color: #242424;
+}
+
+.activity-tool-grid textarea:focus {
+  border-color: var(--btn-bg-primary);
+  box-shadow: 0 0 0 2px rgba(58, 151, 30, 0.2);
+}
+
+.activity-tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.activity-tool-actions .btn,
+.activity-tool-actions .btn-primary { font-size: 12px; }
+
+.activity-preview {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.2);
+}
+
+.activity-preview-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.activity-preview-title { font-size: 13px; }
+
+.activity-preview-head select {
+  max-width: 280px;
+  padding: 3px 6px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: #fff;
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+body.dark .activity-preview-head select {
+  background: #1e2128;
+  border-color: #242424;
+}
+
+.activity-preview-status {
+  font-size: 12px;
+  color: #72767c;
+}
+
+.activity-preview-status.ok {
+  color: var(--btn-bg-primary);
+  font-weight: bold;
+}
+
+.activity-preview-status.err { color: #bf3c2c; }
+body.dark .activity-preview-status { color: #a7abb3; }
+body.dark .activity-preview-status.err { color: #ff8a7a; }
+
+.activity-preview-host {
+  max-height: 380px;
+  overflow: auto;
+}
+
+.activity-preview-host .panel { margin-bottom: 0; }
+
+.activity-tool-status {
+  min-height: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.activity-tool-status.ok { color: var(--btn-bg-primary); font-weight: bold; }
+.activity-tool-status.err { color: #bf3c2c; }
+body.dark .activity-tool-status.err { color: #ff8a7a; }
+
+/* 加解密工具内的参数说明与示例 */
+.activity-tool-help {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.2);
+}
+
+.activity-tool-help summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.activity-tool-help-body {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.activity-tool-help-body p { margin: 6px 0; }
+
+.activity-tool-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 11px;
+}
+
+.activity-tool-table th,
+.activity-tool-table td {
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.activity-tool-table th { background: rgba(0, 0, 0, 0.05); }
+
+body.dark .activity-tool-table th,
+body.dark .activity-tool-table td { border-color: rgba(255, 255, 255, 0.16); }
+body.dark .activity-tool-table th { background: rgba(255, 255, 255, 0.07); }
+
+.activity-tool-help code {
+  padding: 0 3px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+body.dark .activity-tool-help code { background: rgba(255, 255, 255, 0.1); }
+
+.activity-tool-example { margin-top: 10px; }
+
+.activity-tool-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.activity-tool-example-head .btn {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.activity-tool-example-code {
+  max-height: 220px;
+  margin: 6px 0 0;
+  padding: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+  background: #eef0f3;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+body.dark .activity-tool-example-code {
+  background: #1a1d23;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 640px) {
+  .activity-tool-grid { grid-template-columns: 1fr; }
+}
+
+/* 标题连点 5 次开启开发者模式，避免移动端双击缩放干扰 */
+.page > h1 { touch-action: manipulation; }
+
 .modal-actions {
   display: flex;
   gap: 12px;
@@ -520,6 +809,61 @@ body.dark .mine-img-box {
 .daily-panel.success .daily-content strong,
 .daily-panel.success .daily-content small {
   color: #fff;
+}
+
+/* ========== 活动板块 ========== */
+.activity-panel[hidden] { display: none; }
+
+/* 自定义排版时去掉面板内边距，让活动内容自己控制布局 */
+.activity-panel.activity-panel-custom {
+  padding: 0;
+  overflow: hidden;
+}
+
+.activity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.activity-head h2 { margin: 0; }
+
+.activity-date {
+  font-size: 12px;
+  color: #72767c;
+  white-space: nowrap;
+}
+
+.activity-desc {
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.activity-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.activity-discount {
+  font-weight: bold;
+  color: var(--btn-bg-primary);
+}
+
+.activity-note { color: #72767c; }
+
+body.dark .activity-date,
+body.dark .activity-note {
+  color: #a7abb3;
+}
+
+body.bg-on .panel.glass-mode .activity-date,
+body.bg-on .panel.glass-mode .activity-note {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* ========== 液态玻璃主题（参考 shuding/liquid-glass） ========== */

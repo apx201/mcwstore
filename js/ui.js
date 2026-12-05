@@ -1,7 +1,8 @@
 import { loadState, buyItem, claimDaily } from './store.js';
-import { products as baseProducts } from './products.js';
+import { getProducts } from './product-source.js';
 import { getDailyProducts } from './market.js';
 import { dragGlow, shakeScreen, dropParticles } from './fx.js';
+import { applyActivityDiscount } from './activity.js';
 
 const shopEl = document.getElementById('shop');
 const coinsEl = document.getElementById('coins');
@@ -23,7 +24,7 @@ function render() {
   const state = loadState();
   coinsEl.textContent = state.coins;
   
-  const products = getDailyProducts(baseProducts);
+  const products = applyActivityDiscount(getDailyProducts(getProducts()));
   currentProducts = products;
 
   const seenIds = new Set();
@@ -326,6 +327,8 @@ if (dailyBtn && dailyPanel) {
 // ========== 调试面板改数据后重渲染 ==========
 // （重置数据的长按逻辑已经搬进 js/debug.js，这里有改动就重新渲染一次）
 window.addEventListener('dataChanged', () => render());
+window.addEventListener('activityChanged', () => render());
+window.addEventListener('productsChanged', () => render());
 
 // ========== 面板拖拽排序 ==========
 function initSortablePanels() {
@@ -374,6 +377,15 @@ function initSortablePanels() {
         const daily = document.getElementById('dailyPanel');
         if (editPanel && daily && daily.parentNode === container) {
           container.insertBefore(editPanel, daily.nextSibling);
+        }
+      }
+
+      // 活动面板也是后加的，按默认位置放到签到面板后面
+      if (!savedOrder.includes('activity-panel')) {
+        const activityPanel = document.getElementById('activity-panel');
+        const daily = document.getElementById('dailyPanel');
+        if (activityPanel && daily && daily.parentNode === container) {
+          container.insertBefore(activityPanel, daily.nextSibling);
         }
       }
     }
