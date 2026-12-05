@@ -7,10 +7,55 @@ const TRACK = 30;                 // 关 = 0px，开 = 30px
 const STEPS_FULL = [1, 14, 15];   // 整段 30px 的步进节奏
 const FINAL_STEPS = [2, -2, 1, -1];
 
+const GLASS_BLUR_KEY = 'glassBlur';
+const GLASS_BLUR_DEFAULT = 2;     // 与 css/components.css 里的 --glass-blur 默认值一致
+const GLASS_BLUR_MAX = 20;
+
 const posMap = new Map();         // input -> 当前 --pos
 const timers = new Map();         // input -> 正在跑的动画
 
 const trackOf = (input) => input.nextElementSibling;
+
+// ---------- 液态玻璃模糊程度 ----------
+function clampGlassBlur(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return GLASS_BLUR_DEFAULT;
+  return Math.min(GLASS_BLUR_MAX, Math.max(0, Math.round(n)));
+}
+
+function readGlassBlur() {
+  const raw = localStorage.getItem(GLASS_BLUR_KEY);
+  return raw === null ? GLASS_BLUR_DEFAULT : clampGlassBlur(parseFloat(raw));
+}
+
+function applyGlassBlur(value) {
+  const px = clampGlassBlur(value);
+  document.documentElement.style.setProperty('--glass-blur', `${px}px`);
+
+  const range = document.getElementById('glassBlur');
+  if (range) {
+    range.value = String(px);
+    // 进度条填充比例（0 ~ GLASS_BLUR_MAX）
+    range.style.setProperty('--fill', `${(px / GLASS_BLUR_MAX) * 100}%`);
+    range.setAttribute('aria-valuetext', `${px} 像素`);
+  }
+
+  const label = document.getElementById('glassBlurValue');
+  if (label) label.textContent = `${px}px`;
+}
+
+function toggleGlassBlurRow(show) {
+  const row = document.getElementById('glassBlurRow');
+  if (row) row.hidden = !show;
+}
+
+// 折射与色散只对玻璃面板有意义：玻璃关掉时和模糊滑块一起藏起来
+function toggleRefractionRow(show) {
+  const row = document.getElementById('refractionRow');
+  if (!row) return;
+  row.hidden = !show;
+  row.style.display = show ? 'flex' : 'none';
+}
 
 function posOf(input) {
   if (posMap.has(input)) return posMap.get(input);
@@ -88,6 +133,8 @@ const behaviors = {
   // 液态玻璃
   glassToggle(on, persist) {
     document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('glass-mode', on));
+    toggleGlassBlurRow(on);
+    toggleRefractionRow(on);
     if (persist) localStorage.setItem('glassMode', on ? 'true' : 'false');
   },
 
@@ -142,3 +189,16 @@ document.querySelectorAll('.toggle_input').forEach((input) => {
     });
   }
 });
+
+// ---------- 模糊程度滑块 ----------
+const blurRange = document.getElementById('glassBlur');
+if (blurRange) {
+  blurRange.addEventListener('input', () => {
+    const px = clampGlassBlur(blurRange.value);
+    applyGlassBlur(px);
+    localStorage.setItem(GLASS_BLUR_KEY, String(px));
+  });
+}
+
+// 恢复上次的模糊程度（即使玻璃开关当前是关的，也先记着，下次打开直接生效）
+applyGlassBlur(readGlassBlur());

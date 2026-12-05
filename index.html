@@ -27,6 +27,7 @@
         <div class="tab">
           <a href="index.html" class="btn tab-active">商店</a>
           <a href="mine.html" class="btn">我的</a>
+          <a href="test.html" class="btn">试验场</a>
         </div>
         <div class="coin-box">
           <img src="images/Minecoins.png" alt="金币" class="coin-icon">
@@ -45,6 +46,38 @@
         </div>
         <button id="dailyBtn" class="btn-primary">立即签到</button>
       </div>
+    </div>
+
+    <!-- 编辑赚金币：通过 Minecraft Wiki 公开 API 检查真实编辑记录 -->
+    <div class="panel edit-panel" id="edit-panel">
+      <div class="edit-head">
+        <h2>编辑赚金币</h2>
+        <span class="edit-count" id="wikiCount">累计编辑 0 次</span>
+      </div>
+
+      <div class="edit-hint">
+        绑定 Wiki 用户名后，这里会自动检查你的编辑记录：每发现一条新编辑，金币 +1（只算绑定之后的编辑）。
+      </div>
+
+      <div class="wiki-bind">
+        <input id="wikiUser" type="text" placeholder="你的 Minecraft Wiki 用户名" aria-label="你的 Minecraft Wiki 用户名" maxlength="85" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn-primary" id="wikiBind">绑定</button>
+      </div>
+
+      <div class="wiki-status" id="wikiStatus" data-tone="idle">
+        <span class="wiki-dot" aria-hidden="true"></span>
+        <span class="wiki-status-text" id="wikiStatusText">还没有绑定用户名</span>
+        <span class="wiki-earned" id="wikiEarned">通过 Wiki 已获得 0 金币</span>
+      </div>
+
+      <div class="wiki-actions">
+        <a class="btn-primary" id="wikiOpen" href="https://zh.minecraft.wiki/" target="_blank" rel="noopener">去 Wiki 编辑</a>
+        <a class="btn" id="wikiContribs" href="https://zh.minecraft.wiki/" target="_blank" rel="noopener">查看 Wiki</a>
+        <button type="button" class="btn" id="wikiCheck" disabled>检查编辑</button>
+        <button type="button" class="btn" id="wikiUnbind" disabled>解除绑定</button>
+      </div>
+
+      <div class="wiki-list" id="wikiList" hidden></div>
     </div>
 
     <main id="shop" class="panel"></main>
@@ -67,7 +100,13 @@
         <label for="glassToggle" class="normal_toggle"></label>
       </span>
 
-      <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+      <div class="glass-blur-row" id="glassBlurRow" hidden>
+        <label for="glassBlur">模糊程度</label>
+        <input type="range" id="glassBlur" class="glass-blur-range" min="0" max="20" step="1" value="2" aria-label="液态玻璃模糊程度">
+        <span class="glass-blur-value" id="glassBlurValue">2px</span>
+      </div>
+
+      <span id="refractionRow" hidden style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
         折射与色散
         <input type="checkbox" id="refractionToggle" class="toggle_input">
         <label for="refractionToggle" class="normal_toggle"></label>
@@ -87,8 +126,15 @@
     
     <div class="panel" id="log-panel">
       <h2>更新日志</h2>
-      •首个版本（2026/11/29）<br>
-      •有很多好玩的
+      •v0.2 (2026/12/05)<br>
+      •优化了液态玻璃，折射更真实，优化了圆角，可调整高斯模糊强度<br>
+      •适配不同品质商品高亮颜色的暗色模式<br>
+      •修复了史诗商品按钮被描述为绿色的问题<br>
+      •现在亮色模式开启背景图后文字也是白色的了<br>
+      •标签按钮取消间距并列加上白线条<br>
+      •加入了编辑赚金币功能，绑定Wiki用户名后可以通过公开API检查编辑记录获得金币<br>
+      •修改了购买按钮字体大小<br>
+      •上架了一些商品
     </div>
 
     <div class="panel" id="contact-panel">
@@ -110,6 +156,7 @@
 
   <script src="js/sortable.min.js"></script>
   <script type="module" src="js/ui.js"></script>
+  <script type="module" src="js/wiki-earn.js"></script>
   <script type="module" src="js/toggle.js"></script>
   <script type="module" src="js/fx.js"></script>
   <script type="module" src="js/achievement.js"></script>

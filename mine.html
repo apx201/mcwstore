@@ -26,6 +26,7 @@
         <div class="tab">
           <a href="index.html" class="btn">商店</a>
           <a href="mine.html" class="btn tab-active">我的</a>
+          <a href="test.html" class="btn">试验场</a>
        </div>
         <div class="coin-box">
           <img src="images/Minecoins.png" alt="金币" class="coin-icon">
@@ -49,7 +50,13 @@
         <label for="glassToggle" class="normal_toggle"></label>
       </span>
 
-      <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+      <div class="glass-blur-row" id="glassBlurRow" hidden>
+        <label for="glassBlur">模糊程度</label>
+        <input type="range" id="glassBlur" class="glass-blur-range" min="0" max="20" step="1" value="2" aria-label="液态玻璃模糊程度">
+        <span class="glass-blur-value" id="glassBlurValue">2px</span>
+      </div>
+
+      <span id="refractionRow" hidden style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
         折射与色散
         <input type="checkbox" id="refractionToggle" class="toggle_input">
         <label for="refractionToggle" class="normal_toggle"></label>

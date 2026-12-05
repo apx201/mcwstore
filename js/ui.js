@@ -43,10 +43,12 @@ function render() {
     }
 
     // quality-1 普通(蓝) / quality-2 稀有(黄) / quality-3 史诗(紫)，样式见 css/achievement.css
-    const boxClass = `mp-icon quality-${p.quality || 1}`;
+    // sold-out：售罄后整张卡片不再播放“按下”动画，避免点了禁用按钮还有视觉反应
+    const boxClass = `mp-icon quality-${p.quality || 1}${isSoldOut ? ' sold-out' : ''}`;
     // 只要还有库存就能继续买，未售罄时按钮一直可用
     const btnClass = `${isSoldOut ? 'btn' : 'btn-primary'} mp-icon-link`;
-    const btnText = isSoldOut ? '已售罄' : '购买';
+    const actionText = isSoldOut ? '已售罄' : '购买';
+    const nameText = p.name;
 
     let trendIcon = '';
     let trendClass = 'bg-same';
@@ -90,14 +92,21 @@ function render() {
       btn.className = btnClass;
       btn.dataset.id = p.id;
 
+      // 上排动作、下排商品名：卡片本身只有图和价格，商品名放在按钮上
+      const btnAction = document.createElement('span');
+      btnAction.className = 'mp-buy-action';
+      const btnName = document.createElement('span');
+      btnName.className = 'mp-buy-name';
+      btn.append(btnAction, btnName);
+
       box.append(imgWrap, stockBadge, ownedBadge, priceBox, btn);
       shopEl.appendChild(box);
 
-      entry = { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn };
+      entry = { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn, btnAction, btnName };
       cardMap.set(p.id, entry);
     }
 
-    const { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn } = entry;
+    const { box, img, stockBadge, ownedBadge, priceBox, priceSpan, btn, btnAction, btnName } = entry;
 
     if (box.className !== boxClass) box.className = boxClass;
     if (img.getAttribute('src') !== p.image) img.src = p.image;
@@ -126,7 +135,12 @@ function render() {
 
     if (btn.className !== btnClass) btn.className = btnClass;
     if (btn.disabled !== isSoldOut) btn.disabled = isSoldOut;
-    if (btn.textContent !== btnText) btn.textContent = btnText;
+    if (btnAction.textContent !== actionText) btnAction.textContent = actionText;
+    if (btnName.textContent !== nameText) btnName.textContent = nameText;
+
+    const btnLabel = isSoldOut ? `${nameText}（已售罄）` : `购买 ${nameText}`;
+    if (btn.title !== btnLabel) btn.title = btnLabel;
+    if (btn.getAttribute('aria-label') !== btnLabel) btn.setAttribute('aria-label', btnLabel);
 
     if (shopEl.children[index] !== box) {
       shopEl.insertBefore(box, shopEl.children[index] || null);
@@ -351,6 +365,17 @@ function initSortablePanels() {
         const el = document.getElementById(id);
         if (el) container.appendChild(el);
       });
+
+      // 旧版本保存的排序里没有「编辑赚金币」面板。
+      // 如果不处理，它会停在页面最上面（甚至跑到顶部导航上方），
+      // 所以按默认位置把它放回签到面板后面。
+      if (!savedOrder.includes('edit-panel')) {
+        const editPanel = document.getElementById('edit-panel');
+        const daily = document.getElementById('dailyPanel');
+        if (editPanel && daily && daily.parentNode === container) {
+          container.insertBefore(editPanel, daily.nextSibling);
+        }
+      }
     }
   }
 }

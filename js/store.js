@@ -4,11 +4,13 @@ export function loadState() {
   let state = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (!state) {
     // owned: { 商品id: 已购买数量 }，库存不设限（-1）的商品也能反复买
-    state = { coins: 500, owned: {}, lastClaim: null, inventory: {} };
+    // edits: 累计编辑次数（「编辑赚金币」面板用）
+    state = { coins: 500, owned: {}, lastClaim: null, inventory: {}, edits: 0 };
     saveState(state);
   }
   // 兼容老数据
   if (!state.inventory) state.inventory = {};
+  if (!Number.isFinite(state.edits)) state.edits = 0;
 
   // 旧版本的 owned 是商品 id 数组（每件最多一个），这里转成 id -> 数量
   if (Array.isArray(state.owned)) {
@@ -67,6 +69,17 @@ export function sellItem(id, sellPrice, maxStock, qty = 1) {
 
   saveState(state);
   return { ok: true, state, sold: count, gained: sellPrice * count };
+}
+
+// 每检测到一次编辑：金币 +count，累计编辑次数也 +count
+export function recordEdit(count = 1) {
+  const n = Math.max(0, Math.floor(Number(count)) || 0);
+  if (n === 0) return loadState();
+  const state = loadState();
+  state.coins += n;
+  state.edits = (state.edits || 0) + n;
+  saveState(state);
+  return state;
 }
 
 export function claimDaily() {

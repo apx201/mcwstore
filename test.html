@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>试验场 - Minecraft Wiki Store</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/toggle.css">
+  <link rel="stylesheet" href="css/fx.css">
+  <link rel="stylesheet" href="css/achievement.css">
+  <link rel="stylesheet" href="css/debug.css">
+</head>
+<body>
+  <!-- 背景图层 -->
+  <div id="bgLayer" class="bg-layer hidden"></div>
+  <div class="page" id="sortableContainer">
+    <h1>试验场</h1>
+    <div style="font-size:12px;margin-bottom:15px">
+      你可以在这里体验一些非正式的小玩意。
+    </div>
+
+    <header class="panel" id="header-panel">
+      <nav>
+        <div class="tab">
+          <a href="index.html" class="btn">商店</a>
+          <a href="mine.html" class="btn">我的</a>
+          <a href="test.html" class="btn tab-active">试验场</a>
+       </div>
+        <div class="coin-box">
+          <img src="images/Minecoins.png" alt="金币" class="coin-icon">
+          <span id="coins">0</span>
+        </div>
+      </nav>
+    </header>
+
+    <div class="panel" id="theme-panel">
+      <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+        背景图
+        <input type="checkbox" id="bgToggle" class="toggle_input">
+        <label for="bgToggle" class="normal_toggle"></label>
+      </span>
+
+      <button id="themeToggle" class="btn">切换主题</button>
+
+      <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+        液态玻璃
+        <input type="checkbox" id="glassToggle" class="toggle_input">
+        <label for="glassToggle" class="normal_toggle"></label>
+      </span>
+
+      <div class="glass-blur-row" id="glassBlurRow" hidden>
+        <label for="glassBlur">模糊程度</label>
+        <input type="range" id="glassBlur" class="glass-blur-range" min="0" max="20" step="1" value="2" aria-label="液态玻璃模糊程度">
+        <span class="glass-blur-value" id="glassBlurValue">2px</span>
+      </div>
+
+      <span id="refractionRow" hidden style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+        折射与色散
+        <input type="checkbox" id="refractionToggle" class="toggle_input">
+        <label for="refractionToggle" class="normal_toggle"></label>
+      </span>
+
+      <span style="display: flex; align-items: center; font-size: 14px; margin-right: 6px;">
+        超炫特效
+        <input type="checkbox" id="fxToggle" class="toggle_input">
+        <label for="fxToggle" class="normal_toggle"></label>
+      </span>
+    </div>
+
+    <div class="panel" style="height:100px;width:100%;background:none" id="a-panel"></div>
+  </div>
+
+  <div class="site-bottom">
+    Minecraft Wiki Store
+    <hr>
+    本站的存在纯属一个玩笑，并非<a href="https://zh.mc.wiki/">Minecraft Wiki</a>官方网站，与Mojang和微软亦无从属关系。感谢MCW开源CSS！<br>
+    大部分由不想取名的阿peng（APX201）手搓，除了js和修部分bug由大肥鱼全包（js真的很难），所以你可以看见源码有很多AI注释。
+    <br>
+    <a href="https://space.bilibili.com/1441611827">哔哩哔哩</a>&nbsp;·&nbsp;
+    <a href="https://github.com/apx201/mcwstore">github仓库</a>&nbsp;·&nbsp;
+    <a href="https://zh.mc.wiki/User:APX201">MCW用户页</a>
+  </div>
+  
+  <script src="js/sortable.min.js"></script>
+  <script type="module" src="js/mine.js"></script>
+  <script type="module" src="js/toggle.js"></script>
+  <script type="module" src="js/fx.js"></script>
+  <script type="module" src="js/liquid-glass.js"></script>
+  <script type="module" src="js/debug.js"></script>
+</body>
+</html>

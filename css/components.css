@@ -1,4 +1,3 @@
-
 :root {
   --glass-blur: 2px; /* 高斯模糊强度 */
 }
@@ -70,7 +69,8 @@
 
 /* 按钮 */
 .btn,
-.btn-primary {
+.btn-primary,
+#a-panel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -105,14 +105,20 @@
               inset -2px -8px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-.btn:hover,
-.btn-primary:hover {
+#a-panel {
+  box-shadow: inset 0 -6px 0 0    rgba(0, 0, 0, 0.288),
+              inset 2px 2px 0 0 rgba(255, 255, 255, 0.2),
+              inset -2px -8px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.btn:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
   filter: brightness(1.05);
 }
 
-.btn:active,
-.btn-primary:active,
-.mp-icon:active .mp-icon-link {
+.btn:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.mp-icon:active .mp-icon-link:not(:disabled) {
   padding-top: 8px;
   padding-bottom: 6px;
   margin-top: 8px;
@@ -120,8 +126,8 @@
               inset -2px -2px 0 0 rgba(255, 255, 255, 0.1);
 }
 
-.mp-icon:active .mp-icon-link {
-  margin-top: 0;
+.mp-icon:active .mp-icon-link:not(:disabled) {
+  margin-top: 0px;
 }
 
 .btn:disabled,
@@ -331,7 +337,7 @@ body.dark .mp-icon:hover .mp-icon-img {
   background-color: #ffffff20;
 }
 
-.mp-icon:active .mp-icon-img {
+.mp-icon:not(.sold-out):active .mp-icon-img {
   padding-bottom: 18px;
 }
 
@@ -342,6 +348,36 @@ body.dark .mp-icon:hover .mp-icon-img {
   filter: drop-shadow(2px 2px 1px #00000030);
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+/* 购买按钮：上排动作 + 下排商品名 */
+.mp-icon-link {
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.mp-buy-action {
+  font-size: 10px;
+  font-weight: normal;
+  line-height: 1.2;
+  opacity: 0.7;
+}
+
+.mp-buy-name {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* 按下时不要弹性 :active 的 margin-top，避免按钮上方多出一条空隙 */
+.mp-icon .mp-icon-link:active {
+  margin-top: 0;
 }
 
 /* 我的页面表 */
@@ -674,3 +710,329 @@ body.dark .bg-down {
   color: #fff;
 }
 
+/* ========== 编辑赚金币 ========== */
+.edit-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.edit-head h2 { margin-bottom: 0; }
+
+.edit-count {
+  font-size: 12px;
+  color: #72767c;
+  white-space: nowrap;
+}
+
+body.dark .edit-count { color: #a7abb3; }
+
+.edit-hint {
+  font-size: 12px;
+  color: #55595f;
+  margin: 6px 0 10px;
+}
+
+body.dark .edit-hint { color: #b9bdc5; }
+
+.edit-hint code {
+  padding: 0 3px;
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+body.dark .edit-hint code { background: rgba(255, 255, 255, 0.12); }
+
+/* 绑定用户名 */
+.wiki-bind {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wiki-bind input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  border-radius: 0;
+  padding: 6px 8px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wiki-bind input:focus {
+  border-color: var(--btn-bg-primary);
+  box-shadow: 0 0 0 2px rgba(58, 151, 30, 0.2);
+}
+
+.wiki-bind input:disabled { opacity: 0.6; }
+
+body.dark .wiki-bind input {
+  background: rgba(0, 0, 0, 0.25);
+  border-color: #242424;
+}
+
+.wiki-bind .btn-primary { flex-shrink: 0; }
+
+/* 状态行 */
+.wiki-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 18px;
+  font-size: 12px;
+}
+
+.wiki-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: #9aa0a6;
+}
+
+.wiki-status-text { color: #55595f; }
+body.dark .wiki-status-text { color: #b9bdc5; }
+
+.wiki-status[data-tone="ok"] .wiki-dot { background: var(--btn-bg-primary); }
+.wiki-status[data-tone="warn"] .wiki-dot { background: #bf3c2c; }
+.wiki-status[data-tone="busy"] .wiki-dot {
+  background: #d9a400;
+  animation: wikiPulse 1s ease-in-out infinite;
+}
+
+.wiki-status[data-tone="warn"] .wiki-status-text { color: #bf3c2c; }
+body.dark .wiki-status[data-tone="warn"] .wiki-status-text { color: #ff8a7a; }
+
+@keyframes wikiPulse {
+  50% { opacity: 0.3; }
+}
+
+.wiki-earned {
+  margin-left: auto;
+  color: #72767c;
+  white-space: nowrap;
+}
+
+body.dark .wiki-earned { color: #a7abb3; }
+
+/* 操作按钮 */
+.wiki-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* 最近编辑 */
+.wiki-list {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.wiki-list-head {
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: #72767c;
+}
+
+body.dark .wiki-list-head { color: #a7abb3; }
+
+.wiki-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
+  color: inherit;
+  font-size: 12px;
+}
+
+.wiki-edit:last-child { border-bottom: 0; }
+
+.wiki-edit-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wiki-edit-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.wiki-edit-gain {
+  flex-shrink: 0;
+  color: var(--btn-bg-primary);
+  font-weight: bold;
+}
+
+.wiki-edit-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #72767c;
+  font-size: 11px;
+}
+
+body.dark .wiki-edit-meta { color: #a7abb3; }
+
+.wiki-edit:hover .wiki-edit-title {
+  color: var(--btn-bg-primary);
+  text-decoration: underline;
+}
+
+.wiki-edit.is-new { background: rgba(58, 151, 30, 0.08); }
+body.dark .wiki-edit.is-new { background: rgba(58, 151, 30, 0.16); }
+
+/* 金币 +N 反馈 */
+.coin-box { position: relative; }
+
+.coin-box.coin-gain { animation: coinGain 0.6s ease; }
+
+@keyframes coinGain {
+  25% { transform: scale(1.12); }
+  55% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+
+.coin-float {
+  position: absolute;
+  top: -2px;
+  right: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--btn-bg-primary);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  animation: coinFloat 0.9s ease forwards;
+}
+
+@keyframes coinFloat {
+  0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-14px) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-box.coin-gain,
+  .wiki-status[data-tone="busy"] .wiki-dot,
+  .coin-float { animation: none; }
+}
+
+
+
+/* ===== 液态玻璃：背景图文字颜色补充 + 模糊滑块 ===== */
+body.bg-on .panel.glass-mode .edit-count,
+body.bg-on .panel.glass-mode .edit-hint {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+body.bg-on .panel.glass-mode .wiki-bind input {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.bg-on .panel.glass-mode .wiki-status-text { color: rgba(255, 255, 255, 0.85); }
+body.bg-on .panel.glass-mode .wiki-earned { color: rgba(255, 255, 255, 0.8); }
+body.bg-on .panel.glass-mode .wiki-list-head { color: rgba(255, 255, 255, 0.8); }
+body.bg-on .panel.glass-mode .wiki-edit-meta { color: rgba(255, 255, 255, 0.75); }
+body.bg-on .panel.glass-mode .wiki-edit:hover .wiki-edit-title { color: #fff; }
+
+.glass-blur-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0px;
+}
+
+.glass-blur-row[hidden] { display: none; }
+
+#refractionRow[hidden] { display: none !important; }
+
+.glass-blur-row > label { flex-shrink: 0; }
+
+.glass-blur-range {
+  --fill: 10%;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 12px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(to right,
+    var(--btn-bg-primary) 0 var(--fill),
+    var(--btn-bg) var(--fill) 100%);
+  border: 2px solid #1E1E1E;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.15),
+              inset -2px -2px 0 rgba(0, 0, 0, 0.18);
+  cursor: ew-resize;
+  outline: none;
+}
+
+.glass-blur-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  background-color: var(--btn-bg);
+  border: 2px solid #1E1E1E;
+  box-shadow: inset 0 -4px 0 0 var(--btn-bottom),
+              inset 2px 2px 0 0 rgba(255, 255, 255, 0.2);
+  cursor: ew-resize;
+}
+
+.glass-blur-range::-moz-range-thumb {
+  width: 16px;
+  height: 22px;
+  background-color: var(--btn-bg);
+  border: 2px solid #1E1E1E;
+  border-radius: 0;
+  box-shadow: inset 0 -4px 0 0 var(--btn-bottom),
+              inset 2px 2px 0 0 rgba(255, 255, 255, 0.2);
+  cursor: ew-resize;
+}
+
+.glass-blur-range::-moz-range-track {
+  height: 12px;
+  background: transparent;
+  border: 0;
+}
+
+.glass-blur-range::-moz-range-progress {
+  height: 12px;
+  background: transparent;
+  border: 0;
+}
+
+.glass-blur-range:focus-visible {
+  outline: 2px solid var(--btn-bg-primary);
+  outline-offset: 2px;
+}
+
+.glass-blur-value {
+  flex-shrink: 0;
+  width: 44px;
+  text-align: right;
+  font-size: 13px;
+  color: #72767c;
+  font-variant-numeric: tabular-nums;
+}
+
+body.dark .glass-blur-value { color: #a7abb3; }
+
+body.bg-on .panel.glass-mode .glass-blur-value {
+  color: rgba(255, 255, 255, 0.8);
+}

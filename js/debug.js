@@ -18,6 +18,8 @@ const RESET_KEYS = [                // 与原来的重置逻辑一致，另加 m
   'marketData',
   'marketSalt',
   'fxMode',
+  'wikiWatch',
+  'glassBlur',
 ];
 
 let panel = null;
